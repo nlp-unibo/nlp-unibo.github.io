@@ -28,6 +28,8 @@ social:
     link: https://scholar.google.com/citations?hl=en&user=R3taHbIAAAAJ
 
 email: 'marco.lippi@unifi.it'
+# Proposals list him as a contact, but the email of a student who chooses one goes to the other contacts only.
+skip_proposal_email: true
 
 highlight_name: true
 

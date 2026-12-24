@@ -6,6 +6,7 @@ import http.server
 import importlib.util
 from pathlib import Path
 import threading
+from urllib.parse import unquote
 
 from playwright.sync_api import Page, sync_playwright
 
@@ -114,6 +115,31 @@ def test_mail_form_opens_and_copies_the_same_draft(page: Page, base: str, errors
     expected = "To: p.torroni@unibo.it,a.galassi@unibo.it,federico.ruggeri6@unibo.it\nSubject: [Partnership] Analytical Engines\n\nDear Paolo Torroni, Andrea Galassi, and Federico Ruggeri,\n\nOrganisation: Analytical Engines\n\nYour idea:\nStudy structured language.\n\nBest regards,\nAda Lovelace"
     assert page.evaluate("navigator.clipboard.readText()") == expected
     assert copy.locator("span").inner_text() == "Copied"
+    assert errors == [], errors
+
+
+def test_thesis_form_asks_the_degree_and_skips_opted_out_contacts(page: Page, base: str, errors: list[str]) -> None:
+    page.goto(base + "/work-with-us/#thesis-contact")
+    form = page.locator("#thesis-contact .lt-mail-form")
+    title = "Argument Mining on Legal Datasets"
+    proposal = page.locator(f'[data-lt-proposal-title="{title}"]')
+    assert "Marco Lippi" in proposal.locator(".lt-people").text_content()
+    form.locator('[name="name"]').fill("Ada Lovelace")
+    form.locator('[name="proposal"]').select_option(title)
+    form.locator('[name="exams"]').fill("0")
+    form.locator('[name="start"]').fill("2098-01")
+    form.locator('[name="session"]').fill("2098-07")
+    send, degree_name = form.locator(".lt-mail-send"), form.locator('[name="degree_name"]')
+    assert send.get_attribute("href") is None, "the degree programme is required"
+    form.locator('[name="degree"]').select_option("Artificial Intelligence (University of Bologna)")
+    assert degree_name.is_hidden()
+    href = unquote(send.get_attribute("href"))
+    assert href.startswith("mailto:a.galassi@unibo.it?"), href
+    assert "Dear Andrea Galassi,\r\n\r\nDegree programme: Artificial Intelligence (University of Bologna)\r\n" in href, href
+    form.locator('[name="degree"]').select_option("Another degree programme")
+    assert send.get_attribute("href") is None, "the name of another degree programme is required"
+    degree_name.fill("Computer Engineering")
+    assert "Name of your degree programme: Computer Engineering" in unquote(send.get_attribute("href"))
     assert errors == [], errors
 
 

@@ -226,7 +226,7 @@ Open `content/news/<slug>/index.md`. Edit `title`, `summary`, or the links. Chan
 
 1. `title` (full name exactly as in publications), `first_name`, `last_name`.
 2. `user_groups`: one of `Members`, `Associate Fellows`, `External Collaborators`, `Former Members`.
-3. `email` (required except for former members; used by proposal contacts), `bio` (one sentence), `weight` (lower comes first).
+3. `email` (required except for former members; used by proposal contacts), `bio` (one sentence), `weight` (lower comes first). With `skip_proposal_email: true`, proposals still show the person as a contact, but student emails do not go to them.
 4. `social` links: University page `university`/`fas`, email `envelope`/`fas`, website `globe`/`fas`, GitHub `github`/`fab`, LinkedIn `linkedin`/`fab`, Scholar `google-scholar`/`ai`, ORCID `orcid`/`ai` with the `https://orcid.org/...` link. Every member needs the ORCID and Scholar links for [Find missing publications](#find-missing-publications).
 5. Upload one square `avatar.jpg` (or `.png`). Without it, the initials appear.
 6. Body: the longer biography for the profile page. Do not set `role` (head and deputy only).
@@ -306,7 +306,7 @@ A figure needs the body: without it, the opened card shows only the brief.
 ![Proposal rows on the Work with us page, grouped by topic, with a topic filter and a search box](img/proposals.webp)
 
 - A row on Work with us under its topic heading, with its title and the faces of its contacts. Opening it shows the summary, the contacts, **Choose this proposal**, and the body or brief.
-- A student who chooses it writes to its contacts.
+- A student who chooses it writes to its contacts, except those whose profile sets `skip_proposal_email: true`. At least one contact must receive the email.
 
 ### Add a project
 
@@ -539,8 +539,8 @@ Reuse a figure from a paper only when its source is openly licensed (arXiv, ACL 
 
 | Form | Checks |
 | --- | --- |
-| Master thesis | Exams still to pass: whole number from 0. End of remaining exams: asked when at least one exam is left. Degree session: at least six months after the start, not before the end of the exams. The start may precede the last exam |
-| Every form | Required fields filled; recipients from the chosen proposal, else the path contacts |
+| Master thesis | Degree programme: Artificial Intelligence at the University of Bologna, or another one, whose name is then asked. Exams still to pass: whole number from 0. End of remaining exams: asked when at least one exam is left. Degree session: at least six months after the start, not before the end of the exams. The start may precede the last exam |
+| Every form | Required fields filled; recipients from the chosen proposal, without the contacts who set `skip_proposal_email`, else the path contacts |
 | Change | The `form` of the path in `content/work-with-us/index.md`, editors with maintainer review |
 
 ## When the check fails
@@ -594,6 +594,7 @@ Select **Details** next to the red cross, open **Validate content and production
 | `contact "..." is not in content/authors` | A proposal or the Work with us page names a contact folder that does not exist. Fix the folder name |
 | `author "..." has no email` | A contact's profile has no `email`. Add it, or choose another contact |
 | `contact ... needs a name and an email` | A contact outside the lab needs both `name` and `email` |
+| `proposal "..." has no contact who receives its email` | Every contact of the proposal sets `skip_proposal_email: true`. Add another contact |
 | `tag '...' is not in data/tags.yaml; use the existing '...'` | The keyword is a variant of an existing one. Use the existing keyword |
 | `tag '...' is not in data/tags.yaml; add it there if it is a new keyword` | Add the keyword to `data/tags.yaml`, or pick an existing one |
 | `data/tags.yaml: '...' and '...' look like the same keyword` | Keep one of the two in `data/tags.yaml` and in the publications |

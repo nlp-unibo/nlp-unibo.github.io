@@ -191,7 +191,7 @@ Every block also accepts `eyebrow` and `subtitle` through `lt/section-head.html`
 | --- | --- | --- |
 | `carousel-nav.html` | `labels` (one per slide, in order), `noun` | Carousel dots and the previous and next arrows that `ltlab.js` reveals and reads; shared by Latest papers, Highlights, and focus topics |
 | `author-names.html` | A page | Returns the display names of its `authors`: a profile folder name, such as `nicolo-donati`, becomes the profile title; used by cards that print authors as text |
-| `contacts.html` | List of author folder names or `{name, email}` maps | Returns people with `name`, `email`, `url`, `avatar`, `initials`; fails the build on an unknown author or a missing email |
+| `contacts.html` | List of author folder names or `{name, email}` maps | Returns people with `name`, `email`, `url`, `avatar`, `skip_proposal_email`, `initials`; fails the build on an unknown author or a missing email |
 | `people-row.html` | Output of `contacts.html` | Avatar row linked to profiles or `mailto:` |
 | `cover.html` | `seed`, optional `pattern` (`tokens`, `graph`, `wave`, `dots`), optional `tall` | Generated SVG cover art of research areas, stable for a given seed |
 | `pub-cover.html` | `seed` (the title), optional `tall` | Default cover of a publication without a figure: a stylized paper page whose line lengths and figure position follow the seed; used by `pub-card.html` and the publication page teaser |

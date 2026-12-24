@@ -1,19 +1,19 @@
 {{/* Resolves a `contacts` list into people: dicts with `name`, `email`, `url` (the profile page, lab authors only), */}}
-{{/* `avatar` (a 96x96 image, lab authors only), and `initials`. A string is a folder name in content/authors, whose */}}
+{{/* `avatar` (a 96x96 image, lab authors only), `skip_proposal_email` (from the profile), and `initials`. A string is a folder name in content/authors, whose */}}
 {{/* `email` is used; a map with `name` and `email` is a person outside the lab. The build fails on an unknown author */}}
 {{/* or a missing email. */}}
 {{ $people := slice }}
 {{ range . }}
   {{ if reflect.IsMap . }}
     {{ if not (and .name .email) }}{{ errorf "contact %v needs a name and an email" . }}{{ end }}
-    {{ $people = $people | append (dict "name" .name "email" .email "url" "" "avatar" "") }}
+    {{ $people = $people | append (dict "name" .name "email" .email "url" "" "avatar" "" "skip_proposal_email" false) }}
   {{ else }}
     {{ $key := . }}
     {{ with site.GetPage (printf "/authors/%s" $key) }}
       {{ $author := . }}
       {{ with $author.Params.email }}
         {{ $avatar := "" }}{{ with ($author.Resources.ByType "image").GetMatch "*avatar*" }}{{ $avatar = (.Fill "96x96 Center webp").RelPermalink }}{{ end }}
-        {{ $people = $people | append (dict "name" $author.Title "email" . "url" $author.RelPermalink "avatar" $avatar) }}
+        {{ $people = $people | append (dict "name" $author.Title "email" . "url" $author.RelPermalink "avatar" $avatar "skip_proposal_email" ($author.Params.skip_proposal_email | default false)) }}
       {{ else }}{{ errorf "author %q has no email" $key }}{{ end }}
     {{ else }}{{ errorf "contact %q is not in content/authors" $key }}{{ end }}
   {{ end }}
