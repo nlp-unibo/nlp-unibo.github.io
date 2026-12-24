@@ -138,7 +138,7 @@
   {{/* so the list stays short as proposals grow. A row shows the title, the summary, and the contacts' faces. Opening a */}}
   {{/* row hides the others and shows its panel below it (the research-area pattern, `data-lt-fields`): the proposal */}}
   {{/* body, or the brief without a body, the contacts, and "Choose this proposal", which fills the open path's proposal */}}
-  {{/* field and sends the email to the proposal's contacts. A proposal has no page of its own, so the body headings */}}
+  {{/* field and sends the email to the proposal's contacts, except those who opt out. A proposal has no page of its own, so the body headings */}}
   {{/* become h4 without ids. */}}
   {{ with $proposals }}
   <div class="lt-band" data-lt-section="proposals">
@@ -158,7 +158,10 @@
             {{ range .RegularPages }}
             {{ $p := . }}{{ $id := printf "proposal-%s" (path.Base $p.File.Dir | urlize) }}{{ $id = printf "%s-%s" $id (urlize $topic) }}
             {{ $contacts := partial "lt/contacts.html" $p.Params.contacts }}
-            {{ $cnames := slice }}{{ $cemails := slice }}{{ range $contacts }}{{ $cnames = $cnames | append .name }}{{ $cemails = $cemails | append .email }}{{ end }}
+            {{/* A contact whose profile sets `skip_proposal_email` is shown, but neither greeted nor written to. */}}
+            {{ $recipients := where $contacts "skip_proposal_email" false }}
+            {{ if not $recipients }}{{ errorf "proposal %q has no contact who receives its email" $p.Title }}{{ end }}
+            {{ $cnames := slice }}{{ $cemails := slice }}{{ range $recipients }}{{ $cnames = $cnames | append .name }}{{ $cemails = $cemails | append .email }}{{ end }}
             <div class="lt-field-cell lt-proposal" data-lt-tag="{{ urlize $topic }}" data-lt-proposal-title="{{ $p.Title }}" data-lt-proposal-to="{{ delimit $cemails "," }}" data-lt-proposal-names="{{ delimit $cnames "|" }}">
               <button type="button" class="lt-field" id="{{ $id }}" aria-expanded="false" aria-controls="{{ $id }}-panel">
                 <span class="lt-pill">{{ $topic }}</span>

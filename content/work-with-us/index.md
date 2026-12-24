@@ -37,12 +37,14 @@ paths:
         text: "Open a proposal to read its description and supervisors, then select **Choose this proposal**."
         show: proposals
       - title: Write to us
-        text: "Tell us how many exams you still have to pass and when you expect to finish them, when you can start, and the degree session in which you intend to graduate. We reserve at least six months for a thesis, so the session must be at least six months after your start, and not before the end of your exams. You may start before your last exam."
+        text: "Tell us your degree programme, how many exams you still have to pass and when you expect to finish them, when you can start, and the degree session in which you intend to graduate. We reserve at least six months for a thesis, so the session must be at least six months after your start, and not before the end of your exams. You may start before your last exam."
         show: contact
     inspiration: student-work
     form:
       subject: "[Master thesis] {proposal}"
       fields:
+        - {key: degree, label: Degree programme, type: select, options: [Artificial Intelligence (University of Bologna), Another degree programme], required: true}
+        - {key: degree_name, label: Name of your degree programme, type: text, when: {degree: Another degree programme}, required: true}
         - {key: proposal, label: Proposal, type: select, options: proposals, required: true}
         - {key: exams, label: Exams still to pass, type: number, required: true}
         - {key: exams_end, label: Estimated period to finish remaining exams, type: month, when_more: {exams: 0}, required: true}
